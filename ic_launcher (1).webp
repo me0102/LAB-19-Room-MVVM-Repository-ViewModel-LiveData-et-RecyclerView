@@ -1,0 +1,37 @@
+package com.example.roommvvmdemo.data.local;
+
+import android.content.Context;
+import androidx.room.Database;
+import androidx.room.Room;
+import androidx.room.RoomDatabase;
+
+// We link our Note.class entity here and set the database version to 1
+@Database(entities = {Note.class}, version = 1, exportSchema = false)
+public abstract class NoteDatabase extends RoomDatabase {
+
+    // Room will automatically implement this method to give us access to our DAO
+    public abstract NoteDao noteDao();
+
+    // The single instance of our database
+    private static volatile NoteDatabase instance;
+
+    // This method ensures only one thread can create the database at a time
+    public static NoteDatabase getInstance(Context context) {
+        if (instance == null) {
+            synchronized (NoteDatabase.class) {
+                if (instance == null) {
+                    instance = Room.databaseBuilder(
+                                    context.getApplicationContext(),
+                                    NoteDatabase.class,
+                                    "notes_database"
+                            )
+                            // This wipes and rebuilds the database if we change the version number.
+                            // Great for labs, but dangerous in production!
+                            .fallbackToDestructiveMigration()
+                            .build();
+                }
+            }
+        }
+        return instance;
+    }
+}
